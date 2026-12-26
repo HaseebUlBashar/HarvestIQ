@@ -221,3 +221,40 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+# ==================================
+# HarvestIQ - Client Data Protection
+# ==================================
+
+# Raw client transaction data
+data/raw/
+raw/
+
+# Processed and sensitive datasets
+data/processed/
+data/validation/
+*.parquet
+*.duckdb
+*.db
+
+# Client spreadsheets and exports
+*.xlsx
+*.xls
+
+# Environment variables and credentials
+.env.*
+!.env.example
+secrets/
+credentials/
+*.pem
+*.key
+
+# Local logs and temporary files
+*.log
+*.tmp
+temp/
+tmp/
+
+# IDE settings
+.idea/
