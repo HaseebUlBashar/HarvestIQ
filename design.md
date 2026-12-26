@@ -129,11 +129,15 @@ Public market data will never be manually edited.
 - Set aside records that cannot be reliably corrected.
 - Record the reason for every excluded record.
 
-## 4.5 Advance Adjustment Handling
+## 4.5 Advance Adjustment and Transaction Handling
 
 - Keep advance adjustments separate from the original transaction amount.
-- Calculate member purchase rates before advance adjustments.
-- Preserve the original transaction values for audit purposes.
+- Preserve original transaction values for audit purposes.
+- Calculate the member purchase rate before deducting any advance.
+- Never net advances off the purchase rate used for market comparison.
+- Transactions containing an advance but no corresponding supply quantity must be set aside with the reason `advance only`.
+- Lots with available stock but no corresponding tender sale must be set aside with the reason `no tender`.
+- Set-aside records must remain in the exception records and be included in row reconciliation.
 
 
 ## 4.6 Business-Specific Rules
@@ -146,6 +150,15 @@ Public market data will never be manually edited.
 - Member purchase rates are compared with Shivamogga APMC prices for the same date and arecanut type.
 - Tender performance is analysed using Thursday-to-Wednesday tender weeks.
 - Non-member supplies (NM) are reported separately.
+
+### Variety Standardisation and Market-Data Eligibility
+
+- Treat Chali as Rashi for analytical reporting and market-price comparisons.
+- Preserve the original variety value from the source data for auditability and traceability.
+- Apply the standardised variety consistently across relevant analytical tables, measures, dashboard visuals and reports.
+- For Saraku and Gorabalu, allow market-price comparisons only when the relevant APMC has at least 10 distinct days of valid price observations for that variety within the calendar month.
+- When fewer than 10 valid price days are available, report `No market data`.
+- Do not estimate, interpolate or fill missing market prices.
 
 
 ## 4.7 Data Preservation
@@ -274,54 +287,73 @@ to analyse cooperative procurement and tender performance.
 
 ## 6.1 Member Purchase Price vs Market Price
 
-Calculate the actual rate paid to members per quintal
-before advance adjustment.
+The purchase rate used for market comparison must always be calculated before advance deduction.
 
-Rate Paid per Quintal =
-Amount Before Advance Adjustment / Quantity in Quintals
+### Calculation sequence
 
-Compare the member purchase rate with the Shivamogga
-APMC modal price for the same date and arecanut type.
+1. Read the original transaction amount, supply quantity and advance adjustment.
+2. Validate the transaction amount and quantity.
+3. Convert the supply quantity into quintals.
+4. Calculate the purchase rate using the amount before advance deduction.
+5. Match the purchase rate with the applicable APMC market price.
+6. Calculate the price difference.
+7. Report advance adjustments separately. They must never reduce the purchase rate used in market comparisons.
+
+**Purchase Rate per Quintal** = Amount Before Advance Deduction / Quantity in Quintals
+
+**Price Difference** = Purchase Rate - Applicable APMC Price
+
+A positive difference indicates a higher purchase rate than the applicable market price. A negative difference indicates a lower purchase rate.
+
+### Market-data eligibility
+
+For Saraku and Gorabalu, market comparison is permitted only when the relevant APMC has at least 10 distinct days of valid price observations for the relevant variety within that calendar month.
+
+- If the threshold is met, perform the market comparison using the approved price-matching method.
+- If fewer than 10 valid price days are available, mark the result as `No market data`.
+- Do not estimate, interpolate or silently fill missing market prices.
+
+This eligibility rule must be applied consistently to every analytical table, measure, dashboard visual and report that uses APMC market prices.
 
 For old crop:
 - Use the APMC old price wherever published.
-- If the APMC old price is unavailable, use the modal
-  price plus 8%.
-
-Price Difference =
-Member Purchase Rate - Applicable APMC Price
-
-Positive values indicate a higher rate paid by the
-cooperative, while negative values indicate a lower rate.
-
-
+- If the APMC old price is unavailable, use the modal price plus 8%, subject to the applicable market-data eligibility rule.
 
 ## 6.2 Tender Price vs Market Price
 
-Compare tender sale prices with the corresponding
-APMC market prices for the same week and arecanut type.
+Compare tender sale prices with the corresponding APMC market prices for the same week and arecanut type.
 
 Tender weeks will follow the Thursday-to-Wednesday rule.
 
-The comparison will use the available APMC market data
-for the relevant week and arecanut type, using an agreed
-weekly comparison method. Missing market days will be
-documented and will not be silently filled. The precise
-aggregation method will be confirmed before implementation.
+### Market-data eligibility
+
+For Saraku and Gorabalu, the same 10-day market-data eligibility rule defined in Section 6.1 must be applied.
+
+- Require at least 10 distinct days of valid APMC price observations in the relevant calendar month.
+- If fewer than 10 valid days are available, mark the comparison as `No market data`.
+- Do not estimate or fill missing prices.
+- Apply this rule consistently to all tender-versus-market tables, measures, dashboard visuals and reports.
+
+The weekly comparison method and aggregation method must be documented and approved before implementation.
+
+Missing market days must be recorded separately.
 
 
 
 ## 6.3 Tender Margin
 
-Calculate the difference between the tender sale price
-and the average rate paid for the same arecanut type
-during the previous four weeks.
+Tender margin measures the difference between the tender sale price and the average purchase rate of the previous four weeks.
 
-Tender Margin =
-Tender Sale Price - Average Purchase Rate of Previous Four Weeks
+**Tender Margin** = Tender Sale Price - Average Purchase Rate of Previous Four Weeks
 
-The calculation will be performed separately by
-arecanut type.
+### Calculation Rules
+
+- Use completed tender sales for the calculation.
+- Calculate the average purchase rate using the previous four weeks of eligible purchase records.
+- Follow the Thursday-to-Wednesday tender-week definition.
+- Exclude lots with available stock but no corresponding tender sale. These records must be set aside with the exception reason `no tender`.
+- Do not include `no tender` records in completed tender sales or tender margin calculations.
+- Preserve set-aside records in exception reporting and row reconciliation.
 
 
 ## 6.4 Days to Pay Members
@@ -413,13 +445,27 @@ The following checks will be performed:
 
 ## 7.4 Row Reconciliation
 
-Every input row must be accounted for as:
+Every source row must be accounted for in the ingestion and validation process.
 
-1. Loaded successfully.
-2. Loaded with a documented correction.
-3. Set aside with a recorded reason.
+Each row must be classified into one of the following categories:
 
-Monthly row counts will be reconciled with the original files.
+- **Loaded:** The row passes validation and is included in the processed dataset.
+- **Loaded with correction:** The row is included after a documented and traceable correction.
+- **Set aside:** The row is excluded from analytical processing, with a recorded exception reason.
+
+### Required Exception Reasons
+
+- `advance only`: An advance is recorded but there is no corresponding supply quantity.
+- `no tender`: Stock is available but there is no corresponding tender sale.
+
+### Reconciliation Requirements
+
+- Preserve the original source files unchanged.
+- Record row counts for every monthly source file.
+- Record the number of loaded, corrected and set-aside rows.
+- Maintain set-aside records in the exception output with their original values and reason.
+- Ensure that the sum of all classified rows equals the total number of source rows.
+- Do not silently delete, ignore or lose any source records.
 
 ## 7.5 Validation Failure Handling
 
@@ -467,17 +513,53 @@ The market analysis section will show:
 
 - Cooperative purchase rates versus Shivamogga APMC modal prices.
 - Tender prices versus weekly APMC market prices.
-- Price trends by arecanut type.
+- Price trends by standardised arecanut type.
 - Old crop price comparisons using the agreed business rule.
 
+### Market-Data Eligibility Rules
+
+- For Saraku and Gorabalu, market-price comparisons are permitted only when the relevant APMC has at least 10 distinct days of valid price observations for the relevant variety within the calendar month.
+- Count distinct dates with valid price observations. Multiple observations on the same date count as one day.
+- If fewer than 10 valid price days are available, display `No market data`.
+- Do not estimate, interpolate or fill missing market prices.
+- Apply this eligibility rule consistently to cooperative purchase comparisons, tender-versus-market comparisons, analytical tables, dashboard visuals and reports using APMC prices.
+- Chali will be standardised as Rashi for analytical reporting, while the original source variety remains preserved.
+
+### Old Crop Comparison
+
+- Use the APMC old price wherever published.
+- If the APMC old price is unavailable, use the modal price plus 8%, subject to the applicable market-data eligibility rule.
+
+### Reporting Requirements
+
+- Clearly distinguish actual market-price comparisons from `No market data` results.
+- Do not present missing or ineligible market observations as zero prices.
+- Record missing market observations separately for audit and review.
 ## 8.4 Tender Analysis
 
 The tender section will show:
 
 - Tender quantity by week.
 - Highest bid and accepted price.
-- Tender price trends.
+- Tender price trends by arecanut type.
 - Tender margin by arecanut type.
+
+### Tender Reporting Rules
+
+- Tender weeks will follow the Thursday-to-Wednesday definition.
+- Only completed tender sales will be included in tender sale quantities, accepted-price analysis and tender margin calculations.
+- Lots with available stock but no corresponding tender sale must be set aside with the exception reason `no tender`.
+- Exclude `no tender` records from completed tender sales and tender margin calculations.
+- Preserve these records in exception reporting and row reconciliation.
+- Calculate tender margin using the accepted tender sale price minus the average purchase rate of the previous four weeks.
+
+### Market Comparison
+
+- Compare tender prices with corresponding APMC market prices for the same week and standardised arecanut type.
+- Apply the Saraku and Gorabalu 10-day market-data eligibility rule defined in Section 6.1.
+- Where the eligibility threshold is not met, report `No market data`.
+- Do not estimate or interpolate missing market prices.
+- The weekly tender-price aggregation method remains subject to client clarification, as recorded in Section 10.1.
 
 ## 8.5 Member Analysis
 
@@ -572,38 +654,62 @@ from the client before final implementation.
 
 ## 10.1 Open Business Questions
 
-1. Should Saraku and Gorabalu be compared with public
-   market prices despite limited market data availability?
+The following business questions remain unresolved and require client clarification before the related calculations or implementation are finalised.
 
-2. How should transactions containing an advance adjustment
-   but no corresponding supply quantity be handled?
+1. Member Supply Decline Comparison Period
 
-3. Should Chali be treated as a separate arecanut type?
+   Which comparison period should be used to identify members whose supply has declined by 50% or more? Should the comparison use consecutive periods, the same period in the previous year, or another agreed period?
 
-4. Which comparison period should be used to identify
-   members whose supply has declined by 50% or more?
+2. Final Payment Date
 
-5. Which payment date field should be treated as the
-   final payment date when calculating payment days?
+   Which payment date field should be treated as the final payment date when calculating the number of days between supply and payment?
 
-6. Which public market data source should be selected
-   as the primary source for the 12-month analysis?
+3. Primary Public Market Data Source
+
+   Which public market data source should be selected as the primary source for the 12-month market-price analysis?
+
+4. Tender Price Weekly Aggregation
+
+   How should weekly tender sale prices be aggregated for comparison with APMC market prices? Should the comparison use a simple average, weighted average, or another agreed method?
+
+5. Tender and Market Comparison Period
+
+   Should the tender-versus-market comparison use the Thursday-to-Wednesday tender week against the corresponding APMC prices from the same period, and how should missing market observations within that period be handled?
 
 ## 10.2 Working Assumptions
+
+The following assumptions and business rules will guide the Phase 1 data processing and analysis:
+
+### Data Handling and Standardisation
 
 - Original transaction files will remain unchanged.
 - All quantities will be standardised to quintals.
 - One bag will be treated as 65 kg, as specified in the BRD.
-- Rates below ₹1,000 will be interpreted as per kg;
-  other rates will be interpreted as per quintal.
+- Rates below ₹1,000 will be interpreted as per kg; other rates will be interpreted as per quintal.
 - Non-member supplies will be reported separately.
-- Tender weeks will run from Thursday to Wednesday.
-- Farmer names and mobile numbers will not appear
-  in dashboard outputs, reports, screenshots, logs or committed files.
 - Raw transaction files will be kept out of version control.
 
-These assumptions remain subject to client confirmation
-where clarification is required.
+### Business Rules Confirmed Through Client Feedback
+
+- Tender weeks will run from Thursday to Wednesday.
+- Member purchase rates used for market comparison will be calculated before deducting advance adjustments.
+- Advance adjustments will be reported separately and will not reduce the purchase rate used for market comparison.
+- Transactions containing an advance but no corresponding supply quantity will be set aside with the reason `advance only`.
+- Lots with available stock but no corresponding tender sale will be set aside with the reason `no tender` and excluded from completed tender sales and tender margin calculations.
+- Chali will be standardised as Rashi for analytical reporting, while the original source variety will be preserved.
+- Saraku and Gorabalu market comparisons will require at least 10 distinct days of valid APMC price observations for the relevant variety within the calendar month.
+- If fewer than 10 valid price days are available, the comparison will be reported as `No market data`.
+- Missing market prices will not be estimated, interpolated or filled.
+
+### Privacy and Reporting
+
+- Farmer names and mobile numbers will not appear in dashboard outputs, reports, screenshots, logs or committed files.
+
+### Approval and Pending Clarifications
+
+These working assumptions and business rules reflect the current design decisions and client feedback. Remaining open business questions are listed in Section 10.1.
+
+The design document is still subject to written client approval. Any changes to confirmed rules must be recorded in `docs/decisions.md`.
 
 ## 10.3 Client Approval
 
@@ -673,3 +779,19 @@ The project deliverables will include:
 - Each team member should use their own GitHub account for commits.
 - Development beyond the first data slice must remain paused until written client approval or written permission is received.
 - The project must include documented setup and execution instructions.
+
+## 10.5 Decision Log
+
+Client design-review decisions and agreed business rules are maintained in `docs/decisions.md`.
+
+The decision log records:
+
+- Market-rate comparison before advance deduction.
+- The 10-day APMC market-data eligibility threshold for Saraku and Gorabalu.
+- The `advance only` exception rule.
+- The `no tender` exception rule and exclusion from completed tender sales and tender margin calculations.
+- Chali standardisation as Rashi while preserving the original source value.
+
+These rules must be applied consistently across relevant tables, measures, dashboard visuals and reports.
+
+**Approval status:** Written client approval is pending. Development beyond the first data slice remains paused until approval or written authorisation is received.
