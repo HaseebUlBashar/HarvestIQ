@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# HarvestIQ private data and local database
+data/raw/
+data/processed/
+logs/
