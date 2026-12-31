@@ -29,3 +29,23 @@
 - Missing market observations must not be interpolated or treated as actual prices.
 
 **Status:** These rules are recorded following client feedback. Written design approval is still pending.
+
+
+## 31 December 2026 | Member and Non-Member Reporting Rule
+
+### 7. Member Eligibility and Separate Reporting
+
+**Client confirmation: Shwetha**
+
+In accordance with Rule 5 of the Business Requirements Document:
+
+- Retain all transaction records, including non-member records.
+- Report confirmed member and confirmed non-member records separately.
+- Calculate member totals and averages using confirmed member records only.
+- Show non-member records separately with their own totals. Do not include them in member averages.
+- For records with missing member codes, attempt matching using mobile numbers where available.
+- Keep records with missing, ambiguous or unconfirmed membership in a separate unresolved category for review.
+- Never use names alone to establish membership.
+- Preserve source file references, row references and reasons so every record remains traceable and included in reconciliation.
+
+**Status:** Confirmed by Shwetha. This rule does not change the previously agreed reporting approach.
