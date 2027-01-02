@@ -222,6 +222,7 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+<<<<<<< HEAD
 # HarvestIQ client data and sensitive outputs (NEVER commit)
 data/
 TVAG_areca_*.csv
@@ -231,3 +232,9 @@ TVAG_areca_*.csv
 *.db
 *.sqlite
 .env.*
+=======
+# HarvestIQ private data and local database
+data/raw/
+data/processed/
+logs/
+>>>>>>> origin/main
