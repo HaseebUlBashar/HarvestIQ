@@ -1,0 +1,135 @@
+{
+  "schema_version": "1.0",
+  "last_updated": "2027-01-02",
+  "notes": "Only rules with approved=true and a written client_approval_ref may be executed automatically by apply_data_corrections.py or used to set aside source rows. Unapproved rules remain pending_client_confirmation.",
+  "rules": {
+    "DUP-01_exact_duplicates": {
+      "title": "Exact 18-column repeated TXN_NO rows",
+      "approved": false,
+      "status": "pending_client_confirmation",
+      "client_approval_ref": "",
+      "policy": null,
+      "notes": "46 groups (93 rows) match identically across all 18 columns. Confirm whether extra copies should be set_aside."
+    },
+    "DUP-02_test_demo_tagged_duplicates": {
+      "title": "Repeated TXN_NO rows carrying test/demo marker in PARTY_NAME",
+      "approved": false,
+      "status": "pending_client_confirmation",
+      "client_approval_ref": "",
+      "policy": null,
+      "notes": "27 groups (55 rows total; 27 tagged rows, 28 untagged rows). 26 differ in PARTY_NAME+QTY and 1 (TV13093) differs in PARTY_NAME only. Do NOT auto-delete or assume QTY=1 is wrong without written approval."
+    },
+    "UNIT-01_bag_to_kg_conversion": {
+      "title": "Bag to Kg/Qtl unit conversion factor",
+      "approved": false,
+      "status": "pending_client_confirmation",
+      "client_approval_ref": "",
+      "bag_to_kg_factor": null,
+      "notes": "Empirical AMOUNT/(QTY*RATE) ratios suggest ~65 kg/Bag, NOT confirmed by client. Do NOT convert until approved."
+    },
+    "RATE-01_mixed_rate_basis": {
+      "title": "Mixed rate basis (Rs/Kg vs Rs/Qtl)",
+      "approved": false,
+      "status": "pending_client_confirmation",
+      "client_approval_ref": "",
+      "rs_per_kg_threshold": null,
+      "notes": "1,213 rows have RATE < 1,000 and 2,365 rows have RATE >= 10,000 (0 in between). Confirm threshold and whether to standardize to Rs/Qtl."
+    },
+    "DATE-01_standardize_date_format": {
+      "title": "Standardize valid TXN_DATE and PAY_DATE strings to ISO YYYY-MM-DD",
+      "approved": false,
+      "status": "pending_client_confirmation",
+      "client_approval_ref": "",
+      "target_format": "YYYY-MM-DD",
+      "notes": "4 source formats exist (YYYY-MM-DD, DD-MM-YYYY, DD/MM/YY, DD-MMM-YY). Confirm DD/MM/YY interpretation and ISO output format."
+    },
+    "DATE-02_invalid_pay_date": {
+      "title": "Invalid calendar dates in PAY_DATE (Feb 29/30 2026)",
+      "approved": false,
+      "status": "pending_client_confirmation",
+      "client_approval_ref": "",
+      "policy": null,
+      "notes": "7 rows in TVAG_areca_2026_01.csv have impossible Feb 29/30 2026 PAY_DATE values. Confirm correct payment dates or handling."
+    },
+    "DATE-03_pay_date_before_txn_date": {
+      "title": "PAY_DATE earlier than TXN_DATE",
+      "approved": false,
+      "status": "pending_client_confirmation",
+      "client_approval_ref": "",
+      "policy": null,
+      "notes": "30 rows have PAY_DATE < TXN_DATE. Confirm whether valid advance payments or data-entry errors."
+    },
+    "AMT-01_amount_reconciliation": {
+      "title": "AMOUNT vs QTY*RATE deviations (>2%)",
+      "approved": false,
+      "status": "pending_client_confirmation",
+      "client_approval_ref": "",
+      "policy": null,
+      "notes": "117 rows deviate by >2% even under candidate unit/rate assumptions (ratios include 0.9x, 0.1x, 10x). Confirm discounts/deductions vs entry errors."
+    },
+    "CAT-01_type_standardization": {
+      "title": "Standardize transaction TYPE spellings and casing",
+      "approved": false,
+      "status": "pending_client_confirmation",
+      "client_approval_ref": "",
+      "mapping": {},
+      "notes": "Observed values: Kharidi, Purchase, Member supply, Sale, Tender Sale, SALE."
+    },
+    "CAT-02_variety_standardization": {
+      "title": "Standardize VARIETY spelling aliases",
+      "approved": false,
+      "status": "pending_client_confirmation",
+      "client_approval_ref": "",
+      "mapping": {},
+      "notes": "Observed values: Saraku, Sarak, Bette, Betta, Gorabalu, Gora, Gorbalu, Rashi, Rasi, RASHI, Rashi Idi. Confirm whether Rashi Idi maps to Rashi."
+    },
+    "CAT-03_grade_standardization": {
+      "title": "Standardize GRADE aliases (English/Kannada)",
+      "approved": false,
+      "status": "pending_client_confirmation",
+      "client_approval_ref": "",
+      "mapping": {},
+      "notes": "Observed values: Old, Previous year, Hale, Current, New, Hosa."
+    },
+    "REM-01_chali_handling": {
+      "title": "Treat 'chali' remark as Rashi variety",
+      "approved": false,
+      "status": "pending_client_confirmation",
+      "client_approval_ref": "",
+      "policy": null,
+      "notes": "513 rows have 'chali' in REMARKS (not in VARIETY). Do not remap VARIETY without written client approval."
+    },
+    "ADV-01_advance_only_policy": {
+      "title": "Advance-without-supply handling",
+      "approved": false,
+      "status": "pending_client_confirmation",
+      "client_approval_ref": "",
+      "policy": null,
+      "notes": "0 rows have QTY=0. 506 rows have REMARKS='advance adj' and 1,530 rows have positive ADVANCE_ADJ. Confirm definition of 'advance only'."
+    },
+    "MEM-01_non_member_supply_policy": {
+      "title": "Non-member supply exclusion from specific calculations",
+      "approved": false,
+      "status": "pending_client_confirmation",
+      "client_approval_ref": "",
+      "policy": null,
+      "notes": "1,040 purchase-side rows lack MEMBER_NO (including 355 labeled 'Member supply'). Confirm whether blank MEMBER_NO means non-member."
+    },
+    "MKT-01_missing_market_policy": {
+      "title": "Missing MARKET field handling",
+      "approved": false,
+      "status": "pending_client_confirmation",
+      "client_approval_ref": "",
+      "policy": null,
+      "notes": "793 purchase-side rows have blank MARKET. Confirm whether blank MARKET is expected or should be backfilled/excluded."
+    },
+    "Q4-24_assumptions": {
+      "title": "Q4-24 assumptions documentation",
+      "approved": false,
+      "status": "pending_client_confirmation",
+      "client_approval_ref": "",
+      "policy": null,
+      "notes": "Dataset spans Dec 2025–Nov 2026. Confirm whether Q4-24 assumptions apply to this 12-month extract."
+    }
+  }
+}
