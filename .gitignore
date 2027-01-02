@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# HarvestIQ client data and sensitive outputs (NEVER commit)
+data/
+TVAG_areca_*.csv
+*.parquet
+*.duckdb
+*.duckdb.wal
+*.db
+*.sqlite
+.env.*
